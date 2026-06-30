@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisis Gap Kompetensi ASN - Standar MenPAN-RB & BKN</title>
+    
+    <!-- Tailwind CSS for elegant design system -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for seamless spider/radar visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome 6 for modern professional iconography -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Inter Google Font for executive legibility -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        berakhlak: {
+                            navy: '#0f172a',
+                            gold: '#d97706',
+                            teal: '#0d9488',
+                            blue: '#1d4ed8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Custom scrollbar style */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Specific print layout optimization */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-layout {
+                display: block !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .print-card {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                page-break-inside: avoid;
+            }
+            .print-header {
+                display: flex !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+    <!-- Top Header Navigation (Hidden on Print) -->
+    <nav class="bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-950 text-white shadow-lg no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center space-x-3.5">
+                    <div class="bg-gradient-to-br from-amber-500 to-amber-600 text-slate-950 p-2.5 rounded-xl font-extrabold text-xl shadow-md transform hover:rotate-6 transition duration-200">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div>
+                        <span class="font-extrabold text-lg tracking-wide block bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-200">SiAGK ASN</span>
+                        <span class="text-[11px] text-indigo-300 block font-medium">Sistem Analisis Gap Kompetensi (MenPAN-RB No. 38/2017)</span>
+                    </div>
+                </div>
+                <div class="hidden lg:flex items-center space-x-4">
+                    <span class="bg-indigo-900/60 text-indigo-200 px-3.5 py-1.5 rounded-full text-xs font-semibold border border-indigo-700/50 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Standardisasi BKN No. 26/2019
+                    </span>
+                    <button onclick="confirmReset()" class="text-xs bg-slate-800 hover:bg-slate-700 hover:text-white text-slate-300 font-medium py-2 px-4 rounded-lg border border-slate-700 transition duration-200 flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-left"></i> Mulai Ulang
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Wizard Progress Bar Stepper (Hidden on Print) -->
+        <div class="mb-8 no-print">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 gap-6">
+                <div>
+                    <h1 class="text-2xl font-extrabold text-slate-900 flex items-center gap-2">
+                        <span>Evaluasi Mandiri Kompetensi ASN</span>
+                        <span class="bg-blue-100 text-blue-800 text-xs px-2.5 py-1 rounded-full font-bold">BerAKHLAK</span>
+                    </h1>
+                    <p class="text-slate-500 text-sm mt-1">Identifikasi level kemahiran riil Anda, kalkulasi keselarasan dengan target jabatan, dan dapatkan rekomendasi diklat.</p>
+                </div>
+                
+                <!-- Circular/Numeric Interactive Stepper -->
+                <div class="flex items-center space-x-3 w-full md:w-auto overflow-x-auto py-1">
+                    <div id="step-badge-1" class="flex items-center justify-center w-9 h-9 rounded-full bg-indigo-600 text-white font-bold text-sm shadow-md transition-all duration-300">1</div>
+                    <span class="text-xs font-semibold text-slate-700">Profil Pegawai</span>
+                    <div class="w-8 h-[2px] bg-slate-200" id="step-line-1"></div>
+                    <div id="step-badge-2" class="flex items-center justify-center w-9 h-9 rounded-full bg-slate-200 text-slate-500 font-bold text-sm transition-all duration-300">2</div>
+                    <span class="text-xs font-semibold text-slate-400">Instrumen Penilaian</span>
+                    <div class="w-8 h-[2px] bg-slate-200" id="step-line-2"></div>
+                    <div id="step-badge-3" class="flex items-center justify-center w-9 h-9 rounded-full bg-slate-200 text-slate-500 font-bold text-sm transition-all duration-300">3</div>
+                    <span class="text-xs font-semibold text-slate-400">Hasil & Solusi</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 1: Profile and Classification Selection -->
+        <section id="step-1" class="transition-all duration-300 opacity-100 block no-print">
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-indigo-950 to-blue-900 p-6 text-white">
+                    <div class="flex items-center space-x-3">
+                        <div class="p-3 bg-white/10 rounded-xl">
+                            <i class="fa-solid fa-id-card text-2xl text-amber-400"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-bold">Langkah 1: Profil & Klasifikasi Jabatan</h2>
+                            <p class="text-indigo-200 text-xs mt-0.5">Lengkapi identitas untuk menetapkan target standar kemahiran berdasarkan regulasi yang berlaku.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="p-8">
+                    <form id="form-profil" class="space-y-6" onsubmit="handleStep1Submit(event)">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Input Nama -->
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-2">Nama Lengkap & Gelar ASN</label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                                        <i class="fa-solid fa-user-tie"></i>
+                                    </span>
+                                    <input type="text" id="asn-nama" required placeholder="Contoh: Dr. H. Ahmad Fauzi, M.Si" class="pl-11 w-full rounded-xl border border-slate-300 bg-slate-50/50 p-3.5 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition duration-200">
+                                </div>
+                            </div>
+                            
+                            <!-- Input NIP -->
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-2">NIP (Nomor Induk Pegawai)</label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                                        <i class="fa-solid fa-address-card"></i>
+                                    </span>
+                                    <input type="text" id="asn-nip" required placeholder="Contoh: 198503122010121005" pattern="[0-9]{18}" title="NIP harus berupa 18 digit angka" class="pl-11 w-full rounded-xl border border-slate-300 bg-slate-50/50 p-3.5 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition duration-200">
+                                </div>
+                            </div>
+
+                            <!-- Input Unit Kerja -->
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-2">Unit Kerja / Instansi</label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                                        <i class="fa-solid fa-building-flag"></i>
+                                    </span>
+                                    <input type="text" id="asn-unit" required placeholder="Contoh: Dinas Komunikasi dan Informatika Provinsi Jabar" class="pl-11 w-full rounded-xl border border-slate-300 bg-slate-50/50 p-3.5 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition duration-200">
+                                </div>
+                            </div>
+
+                            <!-- Seleksi Rumpun Jabatan -->
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-2">Jenis Jabatan Utama</label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                                        <i class="fa-solid fa-briefcase"></i>
+                                    </span>
+                                    <select id="asn-jabatan" class="pl-11 w-full rounded-xl border border-slate-300 bg-slate-50/50 p-3.5 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition duration-200 cursor-pointer" onchange="toggleSubJabatan()">
+                                        <option value="pelaksana">Jabatan Pelaksana (Administrasi, Umum, Operasional)</option>
+                                        <option value="fungsional">Jabatan Fungsional (Tertentu/Keahlian/Keterampilan)</option>
+                                        <option value="struktural">Jabatan Struktural (Eselon / Struktural Organisasi)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Dynamic Sub-Jabatan Wrapper -->
+                            <div id="sub-jabatan-wrapper" class="hidden md:col-span-2 transition-all duration-300">
+                                <!-- Dynamic Submenu will be injected here -->
+                            </div>
+                        </div>
+
+                        <!-- Info Box reflecting target summaries -->
+                        <div class="bg-indigo-50/70 p-5 rounded-xl border border-indigo-100 flex items-start space-x-4 mt-6">
+                            <div class="text-indigo-600 mt-1">
+                                <i class="fa-solid fa-scale-balanced text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-sm">Pedoman Standar Regulasi:</h3>
+                                <p id="jabatan-info-text" class="text-xs text-slate-600 mt-1 leading-relaxed">
+                                    Menampilkan target kompetensi manajerial yang bersumber dari regulasi resmi pemerintah.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end pt-4">
+                            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3.5 px-8 rounded-xl shadow-lg hover:shadow-indigo-500/20 hover:scale-[1.01] transition-all duration-200 flex items-center space-x-2">
+                                <span>Lanjutkan ke Penilaian</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 2: Assessment Grid and Sliders -->
+        <section id="step-2" class="transition-all duration-300 opacity-0 hidden no-print">
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden mb-6">
+                <div class="bg-gradient-to-r from-indigo-950 to-blue-900 p-6 text-white flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="p-3 bg-white/10 rounded-xl">
+                            <i class="fa-solid fa-clipboard-check text-2xl text-amber-400"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-bold">Langkah 2: Instrumen Pengukuran Kompetensi</h2>
+                            <p class="text-indigo-200 text-xs mt-0.5">Petakan level kompetensi Anda saat ini berdasarkan bukti kerja & perilaku nyata sehari-hari.</p>
+                        </div>
+                    </div>
+                    <span id="label-jabatan-aktif" class="bg-amber-400 text-slate-950 text-xs font-extrabold px-4 py-2 rounded-xl shadow-sm uppercase tracking-wide">JABATAN PELAKSANA</span>
+                </div>
+
+                <div class="p-6 md:p-8">
+                    <!-- Penjelasan Skala Level -->
+                    <div class="mb-8 bg-slate-50 rounded-xl p-5 border border-slate-200">
+                        <h4 class="font-bold text-xs uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-info text-indigo-500"></i> Kamus Level Kemahiran (Standardisasi Kemampuan)
+                        </h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+                            <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 hover:border-indigo-300 transition-colors">
+                                <span class="font-bold text-indigo-600 block mb-1">Level 1: Paham</span>
+                                Memahami operasional teknis dasar pekerjaan dengan pengawasan & bimbingan berkala.
+                            </div>
+                            <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 hover:border-indigo-300 transition-colors">
+                                <span class="font-bold text-indigo-600 block mb-1">Level 2: Mampu</span>
+                                Mampu menyelesaikan pekerjaan mandiri tanpa asistensi teknis konstan.
+                            </div>
+                            <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 hover:border-indigo-300 transition-colors">
+                                <span class="font-bold text-indigo-600 block mb-1">Level 3: Mahir</span>
+                                Menyelesaikan masalah, berkolaborasi secara luas, serta membimbing/mentoring pihak lain.
+                            </div>
+                            <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 hover:border-indigo-300 transition-colors">
+                                <span class="font-bold text-indigo-600 block mb-1">Level 4: Ahli</span>
+                                Merancang program/prosedur inovatif dan memimpin konsolidasi tim fungsional multi-sektor.
+                            </div>
+                            <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 hover:border-indigo-300 transition-colors">
+                                <span class="font-bold text-indigo-600 block mb-1">Level 5: Master</span>
+                                Menjadi rujukan strategis bidang nasional, mengarahkan peta jalan & reformasi institusional.
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="form-penilaian" onsubmit="handleStep2Submit(event)" class="space-y-6">
+                        <div id="kompetensi-list-container" class="space-y-6">
+                            <!-- Dynamic items injected here via JS -->
+                        </div>
+
+                        <!-- Form Navigation Buttons -->
+                        <div class="flex flex-col sm:flex-row justify-between items-center gap-4 pt-6 border-t border-slate-100">
+                            <button type="button" onclick="goToStep(1)" class="w-full sm:w-auto text-slate-500 hover:text-slate-800 font-semibold py-3 px-6 rounded-xl hover:bg-slate-100 transition duration-200 flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-arrow-left"></i>
+                                <span>Kembali ke Profil</span>
+                            </button>
+                            <button type="submit" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-8 rounded-xl shadow-lg hover:shadow-emerald-500/20 hover:scale-[1.01] transition-all duration-200 flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-circle-check"></i>
+                                <span>Selesaikan & Analisis Gap</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 3: Analysis Results, Visualizations & Recommendations -->
+        <section id="step-3" class="transition-all duration-300 opacity-0 hidden print-layout">
+            
+            <!-- PRINT ONLY COOP HEADER -->
+            <div class="hidden print-header flex items-center justify-between border-b-4 border-slate-900 pb-4 mb-8">
+                <div class="flex items-center space-x-4">
+                    <div class="border-2 border-slate-900 p-2 font-bold text-2xl text-slate-900">
+                        SiAGK
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-black uppercase text-slate-900">Laporan Analisis Gap Kompetensi Mandiri</h1>
+                        <p class="text-xs font-semibold text-slate-500">Penyelarasan Kompetensi Manajerial Pegawai Negeri Sipil & PPPK</p>
+                    </div>
+                </div>
+                <div class="text-right text-xs text-slate-500 font-mono">
+                    <p>Format: Lampiran MenPAN-RB</p>
+                    <p>Waktu Unduh: <span id="display-waktu-print">-</span></p>
+                </div>
+            </div>
+
+            <!-- Ringkasan Hasil Profil -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <!-- Data Profil Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between print-card">
+                    <div>
+                        <div class="flex items-center justify-between mb-4 pb-4 border-b border-slate-100">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-user-circle text-indigo-600"></i>
+                                <span>Profil Pegawai</span>
+                            </h3>
+                            <span id="badge-jabatan-hasil" class="text-[10px] font-extrabold tracking-wider uppercase px-2.5 py-1 bg-indigo-100 text-indigo-700 rounded-lg">Struktural</span>
+                        </div>
+                        <dl class="space-y-4 text-sm">
+                            <div>
+                                <dt class="text-slate-400 text-[10px] font-extrabold uppercase">Nama Lengkap</dt>
+                                <dd id="display-nama" class="font-extrabold text-slate-800 text-base mt-0.5">-</dd>
+                            </div>
+                            <div>
+                                <dt class="text-slate-400 text-[10px] font-extrabold uppercase">NIP Pegawai</dt>
+                                <dd id="display-nip" class="font-mono text-slate-700 font-semibold mt-0.5">-</dd>
+                            </div>
+                            <div>
+                                <dt class="text-slate-400 text-[10px] font-extrabold uppercase">Unit Kerja / Instansi</dt>
+                                <dd id="display-unit" class="text-slate-700 font-medium mt-0.5">-</dd>
+                            </div>
+                        </dl>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-100 no-print flex flex-col sm:flex-row gap-2">
+                        <button onclick="window.print()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs transition duration-150 flex items-center justify-center gap-1.5 shadow-md shadow-indigo-500/15">
+                            <i class="fa-solid fa-file-pdf"></i> Cetak / Simpan PDF
+                        </button>
+                        <button onclick="exportToCSV()" class="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs transition duration-150 flex items-center justify-center gap-1.5 shadow-md shadow-teal-500/15">
+                            <i class="fa-solid fa-file-excel"></i> Ekspor CSV/Excel
+                        </button>
+                    </div>
+                </div>
+
+                <!-- JPM (Job Person Match) Index Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between print-card">
+                    <div>
+                        <h3 class="font-bold text-slate-900 mb-4 pb-4 border-b border-slate-100 flex items-center gap-2">
+                            <i class="fa-solid fa-gauge-high text-emerald-600"></i>
+                            <span>Indeks Kesesuaian (JPM)</span>
+                        </h3>
+                        <div class="flex items-center space-x-4 mb-4">
+                            <div class="relative flex items-center justify-center">
+                                <svg class="w-20 h-20 transform -rotate-90">
+                                    <circle cx="40" cy="40" r="34" stroke="currentColor" stroke-width="6" class="text-slate-100" fill="transparent" />
+                                    <circle id="index-progress-bar" cx="40" cy="40" r="34" stroke="currentColor" stroke-width="6" class="text-emerald-500 transition-all duration-1000" fill="transparent" stroke-dasharray="213.6" stroke-dashoffset="213.6" />
+                                </svg>
+                                <span id="display-persentase" class="absolute text-sm font-extrabold text-slate-900">0%</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-slate-400 block font-bold uppercase tracking-wider">Status Kelayakan</span>
+                                <span id="display-predikat" class="text-base font-extrabold text-emerald-600">-</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            Berdasarkan Peraturan BKN, indeks kesesuaian ini menggambarkan seberapa dekat profil kompetensi Anda terhadap standar jabatan Anda saat ini.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <span class="text-slate-400 font-medium">Aspek Dinilai:</span>
+                        <span class="font-bold text-slate-700">8 Unsur Manajerial</span>
+                    </div>
+                </div>
+
+                <!-- Evaluasi Status Gap Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between print-card">
+                    <div>
+                        <h3 class="font-bold text-slate-900 mb-4 pb-4 border-b border-slate-100 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-exclamation text-rose-500"></i>
+                            <span>Distribusi Temuan Gap</span>
+                        </h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between p-3 rounded-xl bg-rose-50 border border-rose-100">
+                                <div class="flex items-center space-x-3">
+                                    <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-rose-500 text-white font-bold text-xs"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                                    <div>
+                                        <span class="text-[10px] text-slate-500 block font-bold leading-none uppercase">Perlu Pengembangan (Gap &gt; 0)</span>
+                                        <span id="display-gap-count" class="text-xs font-bold text-rose-600 mt-1 block">0 Kompetensi</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-3 rounded-xl bg-emerald-50 border border-emerald-100">
+                                <div class="flex items-center space-x-3">
+                                    <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-500 text-white font-bold text-xs"><i class="fa-solid fa-check-double"></i></span>
+                                    <div>
+                                        <span class="text-[10px] text-slate-500 block font-bold leading-none uppercase">Memenuhi Target (Gap &le; 0)</span>
+                                        <span id="display-match-count" class="text-xs font-bold text-emerald-600 mt-1 block">0 Kompetensi</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-400 mt-2">Daftar rekomendasi diklat akan difokuskan secara prioritas pada kompetensi dengan gap merah.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+                <!-- Radar Chart Visualization -->
+                <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between print-card">
+                    <div>
+                        <h3 class="font-bold text-slate-900 mb-1 flex items-center gap-2">
+                            <i class="fa-solid fa-spider text-indigo-600"></i>
+                            <span>Visualisasi Profil Kompetensi</span>
+                        </h3>
+                        <p class="text-slate-400 text-xs mb-6">Visualisasi perbandingan kesenjangan Target vs Capaian Aktual.</p>
+                        <div class="w-full h-80 flex items-center justify-center">
+                            <canvas id="radarChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-center gap-4 text-[11px] font-bold">
+                        <span class="inline-flex items-center text-slate-600">
+                            <span class="w-3 h-3 rounded-full bg-indigo-600 mr-1.5 inline-block"></span> Target Jabatan
+                        </span>
+                        <span class="inline-flex items-center text-slate-600">
+                            <span class="w-3 h-3 rounded-full bg-rose-500 mr-1.5 inline-block"></span> Capaian Aktual
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Detailed Competency Gap Table -->
+                <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between print-card">
+                    <div>
+                        <h3 class="font-bold text-slate-900 mb-1 flex items-center gap-2">
+                            <i class="fa-solid fa-table-list text-indigo-600"></i>
+                            <span>Tabel Perhitungan Kesenjangan (Gap)</span>
+                        </h3>
+                        <p class="text-slate-400 text-xs mb-6">Penjabaran nilai matematis (Nilai Gap = Target Minimal - Capaian Aktual).</p>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-slate-50 text-slate-500 text-[10px] font-extrabold uppercase border-b border-slate-100">
+                                    <tr>
+                                        <th class="py-3 px-4">Unsur Kompetensi</th>
+                                        <th class="py-3 px-3 text-center">Standar Target</th>
+                                        <th class="py-3 px-3 text-center">Capaian Aktual</th>
+                                        <th class="py-3 px-3 text-center">Nilai Gap</th>
+                                        <th class="py-3 px-4 text-center">Status Evaluasi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabel-gap-body" class="divide-y divide-slate-100 text-xs">
+                                    <!-- Dynamic Rows Injected Here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs text-slate-500 mt-4 flex items-start gap-2.5">
+                        <i class="fa-solid fa-circle-info text-indigo-500 mt-0.5"></i>
+                        <span><strong>Aturan Evaluasi:</strong> Jika nilai gap bernilai negatif (-) atau nol (0), maka pegawai dinyatakan <strong>memenuhi atau melampaui ekspektasi standar</strong> jabatan saat ini.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendations for Training -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-8 print-card">
+                <div class="bg-gradient-to-r from-teal-800 to-emerald-700 p-6 text-white flex justify-between items-center">
+                    <div class="flex items-center space-x-3">
+                        <div class="p-3 bg-white/10 rounded-xl">
+                            <i class="fa-solid fa-graduation-cap text-2xl text-amber-400"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-bold">Rekomendasi Program Pengembangan & Pelatihan (A-Z)</h2>
+                            <p class="text-teal-200 text-xs mt-0.5">Daftar rekomendasi kursus yang didesain secara spesifik untuk memulihkan gap kompetensi terpilih.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6 md:p-8">
+                    <!-- Dynamic recommendations sections -->
+                    <div id="rekomendasi-kontainer" class="space-y-6">
+                        <!-- JS generated recommendations -->
+                    </div>
+                    
+                    <!-- If all competencies match / No Gap -->
+                    <div id="no-gap-container" class="hidden text-center py-10 max-w-lg mx-auto">
+                        <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 text-3xl mb-4 shadow-sm">
+                            <i class="fa-solid fa-thumbs-up"></i>
+                        </div>
+                        <h4 class="text-base font-extrabold text-slate-900">Luar Biasa! Kompetensi Memenuhi Standar</h4>
+                        <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                            Semua capaian aktual Anda telah berada pada posisi setara atau melampaui standar target jabatan yang diemban. Anda disarankan untuk terus melakukan pemeliharaan kapasitas secara mandiri.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PRINT ONLY COOP SIGNATURE BLOCK -->
+            <div class="hidden print-layout mt-16 pb-12">
+                <div class="flex justify-between items-start text-xs">
+                    <div>
+                        <p class="font-bold uppercase text-slate-400">Informasi Verifikasi:</p>
+                        <p class="mt-2 text-slate-600">Sistem Analisis Gap Kompetensi (SiAGK) didesain sebagai format mandiri berbasis digital.</p>
+                        <p class="text-slate-400 text-[10px]">Dicetak langsung dari server internal instansi.</p>
+                    </div>
+                    <div class="w-64 text-center border-t border-slate-300 pt-3">
+                        <p class="font-bold text-slate-700">Pegawai Negeri yang Dinilai,</p>
+                        <div class="h-16"></div> <!-- Space for wet signature -->
+                        <p id="display-nama-print" class="font-extrabold text-slate-900 border-b border-slate-900 pb-0.5 inline-block">-</p>
+                        <p id="display-nip-print" class="text-[10px] text-slate-500 font-mono mt-1">-</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Back to step 2 for correction (no print) -->
+            <div class="flex justify-start pt-4 mb-10 no-print">
+                <button onclick="goToStep(2)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 px-6 rounded-xl text-xs transition duration-150 flex items-center justify-center gap-1.5 border border-slate-200">
+                    <i class="fa-solid fa-arrow-left"></i> Kembali & Sesuaikan Nilai
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 text-xs py-8 border-t border-slate-800 no-print mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-2">
+                <span class="font-extrabold text-slate-200 text-sm tracking-wide">SiAGK ASN</span>
+                <span class="text-slate-600">|</span>
+                <span>Analisis Gap berbasis Standar Kompetensi Nasional</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <a href="#" onclick="confirmReset(); return false;" class="hover:text-slate-200">Mulai Evaluasi Baru</a>
+                <span>•</span>
+                <span>Hak Cipta Dilindungi &copy; 2026</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Master Dataset: 8 Core Competencies (Manajerial & Sosial Kultural ASN)
+        const KOMPETENSI_MASTER = [
+            {
+                id: "integritas",
+                nama: "Integritas",
+                kode: "INT",
+                deskripsi: "Konsistensi berperilaku selaras dengan nilai, norma dan/atau etika organisasi, dan jujur dalam hubungan dengan manajemen, rekan kerja, mitra kerja, dan masyarakat.",
+                icon: "fa-solid fa-shield-halved"
+            },
+            {
+                id: "kerjasama",
+                nama: "Kerja Sama",
+                kode: "KSM",
+                deskripsi: "Kemampuan menjalin, membina, mempertahankan hubungan kerja yang efektif, memiliki komitmen saling membantu dalam menyelesaikan tugas, dan mengoptimalkan sinergi.",
+                icon: "fa-solid fa-users"
+            },
+            {
+                id: "komunikasi",
+                nama: "Komunikasi",
+                kode: "KMU",
+                deskripsi: "Kemampuan untuk menerangkan pemikiran secara tertulis maupun lisan secara jelas, meyakinkan dan persuasif, serta mendengar secara aktif dan efektif.",
+                icon: "fa-solid fa-comment-dots"
+            },
+            {
+                id: "orientasi_hasil",
+                nama: "Orientasi pada Hasil",
+                kode: "OPH",
+                deskripsi: "Kemampuan mempertahankan komitmen pribadi yang tinggi untuk menyelesaikan tugas, mengatasi hambatan, untuk mencapai target kerja dengan hasil optimal.",
+                icon: "fa-solid fa-circle-dot"
+            },
+            {
+                id: "pelayanan_publik",
+                nama: "Pelayanan Publik",
+                kode: "PLP",
+                deskripsi: "Kemampuan dalam melaksanakan tugas-tugas pelayanan publik secara profesional, transparan, objektif, tanpa diskriminasi serta berorientasi pada kepuasan pengguna layanan.",
+                icon: "fa-solid fa-heart-circle-check"
+            },
+            {
+                id: "pengembangan_diri",
+                nama: "Pengembangan Diri & Orang Lain",
+                kode: "PDO",
+                deskripsi: "Kemampuan untuk meningkatkan kemampuan diri secara terus menerus, memberikan motivasi, serta memberikan bimbingan kepada rekan sejawat atau subordinasi.",
+                icon: "fa-solid fa-circle-up"
+            },
+            {
+                id: "mengelola_perubahan",
+                nama: "Mengelola Perubahan",
+                kode: "MPB",
+                deskripsi: "Kemampuan dalam menyesuaikan diri dengan situasi baru, merencanakan, serta mendukung arah perubahan yang strategis demi efektivitas organisasi.",
+                icon: "fa-solid fa-arrows-spin"
+            },
+            {
+                id: "pengambilan_keputusan",
+                nama: "Pengambilan Keputusan",
+                kode: "PKP",
+                deskripsi: "Kemampuan membuat keputusan yang sistematis dan objektif berdasarkan analisis informasi yang komprehensif, logis, serta berani menanggung risiko konsekuensinya.",
+                icon: "fa-solid fa-gavel"
+            }
+        ];
+
+        const TARGET_STANDARD = {
+            pelaksana: {
+                integritas: 1, kerjasama: 1, komunikasi: 1, orientasi_hasil: 1, pelayanan_publik: 1, pengembangan_diri: 1, mengelola_perubahan: 1, pengambilan_keputusan: 1
+            },
+            // JABATAN FUNGSIONAL KETERAMPILAN
+            fungsional_keterampilan_pemula: {
+                integritas: 1, kerjasama: 1, komunikasi: 1, orientasi_hasil: 1, pelayanan_publik: 1, pengembangan_diri: 1, mengelola_perubahan: 1, pengambilan_keputusan: 1
+            },
+            fungsional_keterampilan_terampil: {
+                integritas: 2, kerjasama: 1, komunikasi: 1, orientasi_hasil: 1, pelayanan_publik: 2, pengembangan_diri: 1, mengelola_perubahan: 1, pengambilan_keputusan: 1
+            },
+            fungsional_keterampilan_mahir: {
+                integritas: 2, kerjasama: 2, komunikasi: 2, orientasi_hasil: 2, pelayanan_publik: 2, pengembangan_diri: 2, mengelola_perubahan: 2, pengambilan_keputusan: 2
+            },
+            fungsional_keterampilan_penyelia: {
+                integritas: 3, kerjasama: 3, komunikasi: 3, orientasi_hasil: 3, pelayanan_publik: 3, pengembangan_diri: 3, mengelola_perubahan: 2, pengambilan_keputusan: 2
+            },
+            // JABATAN FUNGSIONAL KEAHLIAN
+            fungsional_keahlian_pertama: {
+                integritas: 2, kerjasama: 2, komunikasi: 2, orientasi_hasil: 2, pelayanan_publik: 2, pengembangan_diri: 2, mengelola_perubahan: 2, pengambilan_keputusan: 2
+            },
+            fungsional_keahlian_muda: {
+                integritas: 3, kerjasama: 3, komunikasi: 3, orientasi_hasil: 3, pelayanan_publik: 3, pengembangan_diri: 3, mengelola_perubahan: 3, pengambilan_keputusan: 3
+            },
+            fungsional_keahlian_madya: {
+                integritas: 4, kerjasama: 4, komunikasi: 4, orientasi_hasil: 4, pelayanan_publik: 4, pengembangan_diri: 4, mengelola_perubahan: 4, pengambilan_keputusan: 4
+            },
+            fungsional_keahlian_utama: {
+                integritas: 5, kerjasama: 5, komunikasi: 5, orientasi_hasil: 5, pelayanan_publik: 5, pengembangan_diri: 5, mengelola_perubahan: 5, pengambilan_keputusan: 5
+            },
+            // JABATAN STRUKTURAL
+            struktural_eselon_4: {
+                integritas: 2, kerjasama: 2, komunikasi: 2, orientasi_hasil: 2, pelayanan_publik: 2, pengembangan_diri: 2, mengelola_perubahan: 2, pengambilan_keputusan: 2
+            },
+            struktural_eselon_3: {
+                integritas: 3, kerjasama: 3, komunikasi: 3, orientasi_hasil: 3, pelayanan_publik: 3, pengembangan_diri: 3, mengelola_perubahan: 3, pengambilan_keputusan: 3
+            },
+            struktural_eselon_2: {
+                integritas: 4, kerjasama: 4, komunikasi: 4, orientasi_hasil: 4, pelayanan_publik: 4, pengembangan_diri: 4, mengelola_perubahan: 4, pengambilan_keputusan: 4
+            },
+            struktural_eselon_1: {
+                integritas: 5, kerjasama: 5, komunikasi: 5, orientasi_hasil: 5, pelayanan_publik: 5, pengembangan_diri: 5, mengelola_perubahan: 5, pengambilan_keputusan: 5
+            }
+        };
+
+        const SUB_JABATAN_LABELS = {
+            pelaksana: "Jabatan Pelaksana",
+            fungsional_keterampilan_pemula: "JF Keterampilan - Pemula",
+            fungsional_keterampilan_terampil: "JF Keterampilan - Terampil",
+            fungsional_keterampilan_mahir: "JF Keterampilan - Mahir",
+            fungsional_keterampilan_penyelia: "JF Keterampilan - Penyelia",
+            fungsional_keahlian_pertama: "JF Keahlian - Pertama",
+            fungsional_keahlian_muda: "JF Keahlian - Muda",
+            fungsional_keahlian_madya: "JF Keahlian - Madya",
+            fungsional_keahlian_utama: "JF Keahlian - Utama",
+            struktural_eselon_4: "Struktural - Eselon IV (Pengawas)",
+            struktural_eselon_3: "Struktural - Eselon III (Administrator)",
+            struktural_eselon_2: "Struktural - Eselon II (Pimpinan Tinggi Pratama)",
+            struktural_eselon_1: "Struktural - Eselon I (Pimpinan Tinggi Madya/Utama)"
+        };
+
+        const KATALOG_PELATIHAN = {
+            integritas: [
+                { kode: "PL-A", nama: "Sertifikasi Penyuluh Antikorupsi Nasional", durasi: "5 Hari Kerja", penyelenggara: "KPK & BKN", tipe: "Kepatuhan" },
+                { kode: "PL-B", nama: "Sistem Pengendalian Intern Pemerintah (SPIP)", durasi: "3 Hari Kerja", penyelenggara: "BPKP", tipe: "Teknis" },
+                { kode: "PL-C", nama: "Akselerasi Budaya Kerja & Internalisasi Nilai BerAKHLAK", durasi: "2 Hari Kerja", penyelenggara: "BPSDMD / Pusdiklat", tipe: "Soft-Skill" }
+            ],
+            kerjasama: [
+                { kode: "PL-D", nama: "Kolaborasi & Manajemen Hubungan Antar Lembaga Sektor Publik", durasi: "4 Hari Kerja", penyelenggara: "LAN RI", tipe: "Kepemimpinan" },
+                { kode: "PL-E", nama: "High Performance Government Team Building Mastery", durasi: "3 Hari Kerja", penyelenggara: "Badan Diklat Kepegawaian", tipe: "Kolaborasi" },
+                { kode: "PL-F", nama: "Manajemen Konflik & Kompromi Strategis Kelompok Kerja", durasi: "3 Hari Kerja", penyelenggara: "Pusdiklat ASN", tipe: "Manajerial" }
+            ],
+            komunikasi: [
+                { kode: "PL-G", nama: "Teknik Public Speaking & Relasi Kehumasan Pemerintah", durasi: "4 Hari Kerja", penyelenggara: "BPSDMD Provinsi", tipe: "Teknis" },
+                { kode: "PL-H", nama: "Komunikasi Publik Efektif dan Advokasi Kebijakan ASN", durasi: "4 Hari Kerja", penyelenggara: "LAN RI & Kemekominfo", tipe: "Strategis" },
+                { kode: "PL-I", nama: "Penyusunan Naskah Dinas Elektronik & Korespondensi Birokrasi", durasi: "3 Hari Kerja", penyelenggara: "BKN", tipe: "Teknis" }
+            ],
+            orientasi_hasil: [
+                { kode: "PL-J", nama: "Manajemen Cascading Target Kinerja & Penyusunan SKP Baru", durasi: "5 Hari Kerja", penyelenggara: "MenPAN-RB & BKN", tipe: "Kinerja" },
+                { kode: "PL-K", nama: "Agile Government Management & Optimalisasi Hasil Kerja", durasi: "3 Hari Kerja", penyelenggara: "LAN RI", tipe: "Manajerial" },
+                { kode: "PL-L", nama: "Monev & Audit Akuntabilitas Instansi Pemerintah (AKIP)", durasi: "4 Hari Kerja", penyelenggara: "BPKP & Kemenkeu", tipe: "Evaluasi" }
+            ],
+            pelayanan_publik: [
+                { kode: "PL-M", nama: "Service Excellence & Customer Journey Sektor Pemerintahan", durasi: "3 Hari Kerja", penyelenggara: "BPSDMD", tipe: "Layanan" },
+                { kode: "PL-N", nama: "Standardisasi & Digitalisasi Pelayanan Publik Terpadu", durasi: "4 Hari Kerja", penyelenggara: "Kemendagri", tipe: "Teknis" },
+                { kode: "PL-O", nama: "Manajemen Keluhan Masyarakat & Analisis Indeks Kepuasan", durasi: "3 Hari Kerja", penyelenggara: "Ombudsman / LAN", tipe: "Layanan" }
+            ],
+            pengembangan_diri: [
+                { kode: "PL-P", nama: "Coaching, Mentoring, and Counseling (CMC) for Leaders", durasi: "5 Hari Kerja", penyelenggara: "LAN RI", tipe: "Kepemimpinan" },
+                { kode: "PL-Q", nama: "Training of Trainers (ToT) Strategis Metodologi Pengajaran", durasi: "5 Hari Kerja", penyelenggara: "Pusdiklat Pegawai", tipe: "Fungsional" },
+                { kode: "PL-R", nama: "Perencanaan Karier & Manajemen Talenta Mandiri Pegawai", durasi: "2 Hari Kerja", penyelenggara: "BKN", tipe: "Soft-Skill" }
+            ],
+            mengelola_perubahan: [
+                { kode: "PL-S", nama: "Change Management Mastery: Memimpin Transformasi Birokrasi", durasi: "5 Hari Kerja", penyelenggara: "LAN RI", tipe: "Kepemimpinan" },
+                { kode: "PL-T", nama: "Inovasi Sektor Publik & Budaya Kerja Kreatif", durasi: "4 Hari Kerja", penyelenggara: "Kementerian PAN-RB", tipe: "Inovasi" },
+                { kode: "PL-U", nama: "Manajemen Risiko Kelembagaan & Mitigasi Krisis Perubahan", durasi: "3 Hari Kerja", penyelenggara: "BPKP", tipe: "Manajerial" }
+            ],
+            pengambilan_keputusan: [
+                { kode: "PL-V", nama: "Evidence-Based Public Policy Making (Kebijakan Berbasis Data)", durasi: "5 Hari Kerja", penyelenggara: "LAN RI & KemenPAN-RB", tipe: "Strategis" },
+                { kode: "PL-W", nama: "Analisis Problem Solving & Decision Making Terstruktur", durasi: "4 Hari Kerja", penyelenggara: "Pusdiklat Kepegawaian", tipe: "Manajerial" },
+                { kode: "PL-Z", nama: "Pemanfaatan Big Data Analytics untuk Kebijakan Operasional", durasi: "5 Hari Kerja", penyelenggara: "Kemenkominfo", tipe: "Teknis" }
+            ]
+        };
+
+        // State variables to store user data
+        let userProfile = {};
+        let userScores = {};
+        let myRadarChart = null;
+
+        window.onload = function() {
+            // Restore session if exists
+            restoreSession();
+            toggleSubJabatan();
+            updateWaktu();
+        };
+
+        function updateWaktu() {
+            const now = new Date();
+            const formatOpt = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+            const timeStr = now.toLocaleDateString('id-ID', formatOpt);
+            document.getElementById('display-waktu-print').innerText = timeStr;
+        }
+
+        function goToStep(stepNum) {
+            const steps = [1, 2, 3];
+            steps.forEach(num => {
+                const stepEl = document.getElementById(`step-${num}`);
+                const badgeEl = document.getElementById(`step-badge-${num}`);
+                const lineEl = document.getElementById(`step-line-${num}`);
+                
+                if (num === stepNum) {
+                    stepEl.classList.remove('hidden');
+                    setTimeout(() => {
+                        stepEl.classList.remove('opacity-0');
+                        stepEl.classList.add('opacity-100');
+                    }, 50);
+                    
+                    // Stepper badges highlight logic
+                    badgeEl.className = "flex items-center justify-center w-9 h-9 rounded-full bg-indigo-600 text-white font-bold text-sm shadow-md transition-all duration-300 ring-4 ring-indigo-100";
+                } else {
+                    stepEl.classList.add('hidden');
+                    stepEl.classList.add('opacity-0');
+                    
+                    if (num < stepNum) {
+                        badgeEl.className = "flex items-center justify-center w-9 h-9 rounded-full bg-emerald-500 text-white font-bold text-sm transition-all duration-300";
+                        badgeEl.innerHTML = '<i class="fa-solid fa-check"></i>';
+                        if (lineEl) lineEl.className = "w-8 h-[2px] bg-emerald-500";
+                    } else {
+                        badgeEl.className = "flex items-center justify-center w-9 h-9 rounded-full bg-slate-200 text-slate-500 font-bold text-sm transition-all duration-300";
+                        badgeEl.innerText = num;
+                        if (lineEl) lineEl.className = "w-8 h-[2px] bg-slate-200";
+                    }
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleSubJabatan() {
+            const jabatanVal = document.getElementById('asn-jabatan').value;
+            const wrapper = document.getElementById('sub-jabatan-wrapper');
+            
+            if (jabatanVal === 'pelaksana') {
+                wrapper.innerHTML = '';
+                wrapper.classList.add('hidden');
+            } else if (jabatanVal === 'fungsional') {
+                wrapper.classList.remove('hidden');
+                wrapper.innerHTML = `
+                    <div class="bg-slate-50 p-4.5 rounded-xl border border-slate-200">
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">Tingkatan / Jenjang Jabatan Fungsional</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                                <i class="fa-solid fa-layer-group"></i>
+                            </span>
+                            <select id="asn-sub-jabatan" class="pl-11 w-full rounded-xl border border-slate-300 bg-white p-3.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition duration-200 cursor-pointer" onchange="updateJabatanDescription()">
+                                <optgroup label="Kategori Keterampilan">
+                                    <option value="fungsional_keterampilan_pemula">Keterampilan: Pemula</option>
+                                    <option value="fungsional_keterampilan_terampil" selected>Keterampilan: Terampil</option>
+                                    <option value="fungsional_keterampilan_mahir">Keterampilan: Mahir</option>
+                                    <option value="fungsional_keterampilan_penyelia">Keterampilan: Penyelia</option>
+                                </optgroup>
+                                <optgroup label="Kategori Keahlian">
+                                    <option value="fungsional_keahlian_pertama">Keahlian: Pertama</option>
+                                    <option value="fungsional_keahlian_muda">Keahlian: Muda</option>
+                                    <option value="fungsional_keahlian_madya">Keahlian: Madya</option>
+                                    <option value="fungsional_keahlian_utama">Keahlian: Utama</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                    </div>
+                `;
+            } else if (jabatanVal === 'struktural') {
+                wrapper.classList.remove('hidden');
+                wrapper.innerHTML = `
+                    <div class="bg-slate-50 p-4.5 rounded-xl border border-slate-200">
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">Tingkatan Struktural (Eselon / Kepemimpinan)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                                <i class="fa-solid fa-ranking-star"></i>
+                            </span>
+                            <select id="asn-sub-jabatan" class="pl-11 w-full rounded-xl border border-slate-300 bg-white p-3.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition duration-200 cursor-pointer" onchange="updateJabatanDescription()">
+                                <option value="struktural_eselon_4" selected>Struktural - Eselon IV (Pengawas)</option>
+                                <option value="struktural_eselon_3">Struktural - Eselon III (Administrator)</option>
+                                <option value="struktural_eselon_2">Struktural - Eselon II (Pimpinan Tinggi Pratama)</option>
+                                <option value="struktural_eselon_1">Struktural - Eselon I (Pimpinan Tinggi Madya/Utama)</option>
+                            </select>
+                        </div>
+                    </div>
+                `;
+            }
+            updateJabatanDescription();
+        }
+
+        function updateJabatanDescription() {
+            const selectValue = document.getElementById('asn-jabatan').value;
+            const textEl = document.getElementById('jabatan-info-text');
+            
+            if (selectValue === 'pelaksana') {
+                textEl.innerHTML = "Berdasarkan <strong>PermenPAN-RB No. 38 Tahun 2017</strong>, Standar Kompetensi Manajerial untuk <strong>Jabatan Pelaksana</strong> berada pada <strong>Level 1 (Paham/Dasar)</strong>. Fokusnya adalah pada kemandirian pelaksanaan tugas rutin secara taktis individual.";
+                return;
+            }
+
+            const subSelectEl = document.getElementById('asn-sub-jabatan');
+            if (!subSelectEl) return;
+            const subValue = subSelectEl.value;
+
+            if (subValue.startsWith('fungsional_keterampilan')) {
+                let tier = subValue.replace('fungsional_keterampilan_', '');
+                let levelText = "";
+                if (tier === "pemula") levelText = "Level 1 (Paham)";
+                if (tier === "terampil") levelText = "Level 1 dan 2 (Mampu)";
+                if (tier === "mahir") levelText = "Level 2 (Mampu)";
+                if (tier === "penyelia") levelText = "Level 3 (Mahir) & Level 2 untuk Keputusan/Perubahan";
+
+                textEl.innerHTML = `Sesuai lampiran standar kompetensi fungsional, <strong>Kategori Keterampilan - Jenjang ${tier.toUpperCase()}</strong> dipersyaratkan memiliki kompetensi manajerial rata-rata pada <strong>${levelText}</strong> guna menunjang tugas operasional metodis.`;
+            } else if (subValue.startsWith('fungsional_keahlian')) {
+                let tier = subValue.replace('fungsional_keahlian_', '');
+                let levelText = "";
+                if (tier === "pertama") levelText = "Level 2 (Mampu)";
+                if (tier === "muda") levelText = "Level 3 (Mahir)";
+                if (tier === "madya") levelText = "Level 4 (Ahli)";
+                if (tier === "utama") levelText = "Level 5 (Master/Keteladanan)";
+
+                textEl.innerHTML = `Mengacu pada kebijakan nasional sistem merit, <strong>Jabatan Fungsional Keahlian - Jenjang ${tier.toUpperCase()}</strong> dipersyaratkan memiliki kompetensi manajerial pada <strong>${levelText}</strong> secara seragam untuk seluruh 8 unsur utama guna mendukung keahlian spesifik profesinya.`;
+            } else if (subValue.startsWith('struktural_eselon')) {
+                let eselon = subValue.replace('struktural_eselon_', '');
+                let desc = "";
+                if (eselon === "4") desc = "Untuk Jabatan Pengawas (Eselon IV), <strong>Level Target 2 (Mampu)</strong> diwajibkan untuk seluruh unsur guna memimpin, mengawasi kelompok kecil, dan memecahkan hambatan operasional tim.";
+                if (eselon === "3") desc = "Untuk Pejabat Administrator (Eselon III), wajib memenuhi <strong>Level Target 3 (Mahir)</strong> guna mengkoordinasikan unit kerja taktis, mengarahkan pencapaian unit, serta mengelola komunikasi asertif.";
+                if (eselon === "2") desc = "Untuk JPT Pratama (Eselon II), wajib memenuhi <strong>Level Target 4 (Ahli)</strong> guna menyusun rencana strategis sektoral instansional, bersinergi lintas lembaga, dan merespons risiko perubahan tinggi.";
+                if (eselon === "1") desc = "Untuk JPT Madya/Utama (Eselon I), wajib memenuhi kualifikasi tertinggi <strong>Level Target 5 (Master/Role Model)</strong> sebagai pembuat kebijakan makro nasional dan keteladanan integritas publik.";
+                
+                textEl.innerHTML = `Sesuai dengan <strong>Peraturan BKN No. 26 Tahun 2019</strong> tentang Pembinaan Penyelenggaraan Penilaian Kompetensi ASN, jenjang struktural dipetakan tegas: ${desc}`;
+            }
+        }
+
+        function handleStep1Submit(event) {
+            event.preventDefault();
+            
+            const jabatanVal = document.getElementById('asn-jabatan').value;
+            let subJabatanVal = 'pelaksana';
+            
+            if (jabatanVal !== 'pelaksana') {
+                const subSel = document.getElementById('asn-sub-jabatan');
+                if (subSel) subJabatanVal = subSel.value;
+            }
+
+            userProfile = {
+                nama: document.getElementById('asn-nama').value,
+                nip: document.getElementById('asn-nip').value,
+                unit: document.getElementById('asn-unit').value,
+                jabatan: jabatanVal,
+                subJabatan: subJabatanVal
+            };
+
+            // Save temporary local storage for UX recovery
+            localStorage.setItem('siagk_profile', JSON.stringify(userProfile));
+
+            document.getElementById('label-jabatan-aktif').innerText = SUB_JABATAN_LABELS[subJabatanVal];
+            buildCompetencyInputList();
+            goToStep(2);
+        }
+
+        function buildCompetencyInputList() {
+            const container = document.getElementById('kompetensi-list-container');
+            container.innerHTML = '';
+            
+            const lookupKey = userProfile.subJabatan || 'pelaksana';
+            const targets = TARGET_STANDARD[lookupKey];
+
+            KOMPETENSI_MASTER.forEach((comp) => {
+                const targetVal = targets[comp.id];
+                
+                const itemHtml = `
+                    <div id="card-comp-${comp.id}" class="bg-slate-50 p-6 rounded-2xl border border-slate-200 transition-all duration-300 hover:shadow-md relative">
+                        <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-4">
+                            <div class="flex items-start space-x-3.5">
+                                <div class="bg-indigo-50 text-indigo-700 p-3.5 rounded-xl mt-1 border border-indigo-100 shadow-sm">
+                                    <i class="${comp.icon} text-lg"></i>
+                                </div>
+                                <div>
+                                    <div class="flex items-center space-x-2">
+                                        <h3 class="font-bold text-slate-900 text-base leading-none">${comp.nama}</h3>
+                                        <span class="bg-slate-200 text-slate-700 text-[10px] font-mono px-2 py-0.5 rounded-md font-bold">${comp.kode}</span>
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-1.5 leading-relaxed max-w-2xl">${comp.deskripsi}</p>
+                                </div>
+                            </div>
+                            <div class="flex flex-row md:flex-col items-center justify-between md:justify-center bg-indigo-50 border border-indigo-100 px-4 py-2 rounded-xl text-center min-w-[120px] shadow-sm">
+                                <span class="text-[9px] text-slate-400 font-extrabold uppercase tracking-wider block">Standar Target</span>
+                                <span class="text-lg font-black text-indigo-700 block mt-0.5">Level ${targetVal}</span>
+                            </div>
+                        </div>
+
+                        <!-- Level Slider -->
+                        <div class="pt-2">
+                            <div class="flex justify-between items-center text-xs text-slate-400 mb-2">
+                                <span class="font-medium">Kapasitas Aktual Anda saat ini:</span>
+                                <span id="badge-val-${comp.id}" class="font-extrabold text-slate-900 px-3 py-1 rounded-lg text-xs transition duration-150">
+                                    Pilihan: <strong id="val-label-${comp.id}">Level 2 (Mampu)</strong>
+                                </span>
+                            </div>
+                            <input type="range" 
+                                   id="input-range-${comp.id}" 
+                                   min="1" max="5" step="1" 
+                                   value="2" 
+                                   oninput="updateSliderLabel('${comp.id}', ${targetVal})"
+                                   class="w-full h-2.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600 focus:outline-none">
+                            
+                            <div class="flex justify-between text-[10px] text-slate-400 font-bold px-1 mt-2">
+                                <span>L-1 (Paham)</span>
+                                <span>L-2 (Mampu)</span>
+                                <span>L-3 (Mahir)</span>
+                                <span>L-4 (Ahli)</span>
+                                <span>L-5 (Master)</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', itemHtml);
+                updateSliderLabel(comp.id, targetVal); // Initialize style colors
+            });
+        }
+
+        function updateSliderLabel(id, targetVal) {
+            const rangeInput = document.getElementById(`input-range-${id}`);
+            const labelOutput = document.getElementById(`val-label-${id}`);
+            const badgeOutput = document.getElementById(`badge-val-${id}`);
+            const cardEl = document.getElementById(`card-comp-${id}`);
+            
+            const val = parseInt(rangeInput.value);
+            
+            const scaleLabels = {
+                1: "Level 1 (Paham)",
+                2: "Level 2 (Mampu)",
+                3: "Level 3 (Mahir)",
+                4: "Level 4 (Ahli)",
+                5: "Level 5 (Master)"
+            };
+            
+            labelOutput.innerText = scaleLabels[val];
+
+            // Color status based on target compatibility
+            if (val >= targetVal) {
+                // Meet/exceed expectation
+                badgeOutput.className = "font-extrabold px-3 py-1 rounded-lg text-xs transition duration-150 bg-emerald-100 text-emerald-800 border border-emerald-200";
+                cardEl.className = "bg-white p-6 rounded-2xl border border-slate-200 transition-all duration-300 hover:shadow-md relative";
+            } else {
+                // Deficit gap exists
+                badgeOutput.className = "font-extrabold px-3 py-1 rounded-lg text-xs transition duration-150 bg-amber-100 text-amber-800 border border-amber-200";
+                cardEl.className = "bg-white p-6 rounded-2xl border border-amber-100 transition-all duration-300 hover:shadow-md relative";
+            }
+        }
+
+        function handleStep2Submit(event) {
+            event.preventDefault();
+
+            const lookupKey = userProfile.subJabatan || 'pelaksana';
+            const targets = TARGET_STANDARD[lookupKey];
+            
+            userScores = {};
+            let totalActual = 0;
+            let totalTarget = 0;
+            let totalGaps = 0;
+            let totalMatches = 0;
+
+            KOMPETENSI_MASTER.forEach((comp) => {
+                const actualVal = parseInt(document.getElementById(`input-range-${comp.id}`).value);
+                const targetVal = targets[comp.id];
+                const gap = targetVal - actualVal;
+
+                userScores[comp.id] = {
+                    actual: actualVal,
+                    target: targetVal,
+                    gap: gap > 0 ? gap : 0
+                };
+
+                totalActual += actualVal;
+                totalTarget += targetVal;
+
+                if (gap > 0) {
+                    totalGaps++;
+                } else {
+                    totalMatches++;
+                }
+            });
+
+            // Calculate Job Person Match (JPM)
+            let indexPercentage = Math.round((totalActual / totalTarget) * 100);
+            if (indexPercentage > 100) indexPercentage = 100;
+
+            // Save index status
+            let predicate = "";
+            let colorClass = "";
+            if (indexPercentage >= 95) {
+                predicate = "Sangat Kompeten (Unggul)";
+                colorClass = "text-emerald-600";
+            } else if (indexPercentage >= 80) {
+                predicate = "Kompeten (Sesuai)";
+                colorClass = "text-teal-600";
+            } else if (indexPercentage >= 65) {
+                predicate = "Cukup Kompeten (Pengembangan Ringan)";
+                colorClass = "text-amber-600";
+            } else {
+                predicate = "Kurang Kompeten (Evaluasi Intensif)";
+                colorClass = "text-rose-600";
+            }
+
+            // Fill display values on print & screen
+            document.getElementById('display-nama').innerText = userProfile.nama;
+            document.getElementById('display-nama-print').innerText = userProfile.nama;
+            document.getElementById('display-nip').innerText = userProfile.nip;
+            document.getElementById('display-nip-print').innerText = "NIP: " + userProfile.nip;
+            document.getElementById('display-unit').innerText = userProfile.unit;
+            
+            const labelKategori = SUB_JABATAN_LABELS[userProfile.subJabatan];
+            document.getElementById('badge-jabatan-hasil').innerText = labelKategori;
+
+            // Circle Progress SVG update (Circumference ~ 213.6)
+            document.getElementById('display-persentase').innerText = `${indexPercentage}%`;
+            document.getElementById('display-predikat').innerText = predicate;
+            document.getElementById('display-predikat').className = `text-base font-extrabold ${colorClass}`;
+            
+            const circumference = 213.6;
+            const strokeOffset = circumference - (indexPercentage / 100) * circumference;
+            const progressSvg = document.getElementById('index-progress-bar');
+            progressSvg.setAttribute('stroke-dashoffset', strokeOffset);
+            
+            if (indexPercentage >= 80) {
+                progressSvg.className.baseVal = "text-emerald-500 transition-all duration-1000";
+            } else if (indexPercentage >= 65) {
+                progressSvg.className.baseVal = "text-amber-500 transition-all duration-1000";
+            } else {
+                progressSvg.className.baseVal = "text-rose-500 transition-all duration-1000";
+            }
+
+            document.getElementById('display-gap-count').innerText = `${totalGaps} Unsur`;
+            document.getElementById('display-match-count').innerText = `${totalMatches} Unsur`;
+
+            // Draw visual layouts
+            renderResultsTable();
+            renderRecommendationsList(totalGaps);
+            drawRadarChart();
+            updateWaktu();
+
+            // Save results on session cache
+            localStorage.setItem('siagk_scores', JSON.stringify(userScores));
+
+            goToStep(3);
+        }
+
+        function renderResultsTable() {
+            const tableBody = document.getElementById('tabel-gap-body');
+            tableBody.innerHTML = '';
+
+            KOMPETENSI_MASTER.forEach((comp) => {
+                const item = userScores[comp.id];
+                const displayGap = item.target - item.actual;
+                let statusBadge = '';
+
+                if (displayGap > 0) {
+                    statusBadge = `<span class="bg-rose-50 text-rose-700 text-[11px] px-2.5 py-1 rounded-full font-bold border border-rose-200 flex items-center justify-center gap-1 w-fit mx-auto"><i class="fa-solid fa-triangle-exclamation text-[10px]"></i> Gap ${displayGap}</span>`;
+                } else if (displayGap === 0) {
+                    statusBadge = `<span class="bg-emerald-50 text-emerald-700 text-[11px] px-2.5 py-1 rounded-full font-bold border border-emerald-200 flex items-center justify-center gap-1 w-fit mx-auto"><i class="fa-solid fa-check text-[10px]"></i> Sesuai</span>`;
+                } else {
+                    statusBadge = `<span class="bg-indigo-50 text-indigo-700 text-[11px] px-2.5 py-1 rounded-full font-bold border border-indigo-200 flex items-center justify-center gap-1 w-fit mx-auto"><i class="fa-solid fa-arrow-trend-up text-[10px]"></i> Unggul (+${Math.abs(displayGap)})</span>`;
+                }
+
+                const trHtml = `
+                    <tr class="hover:bg-slate-50/50 transition duration-150">
+                        <td class="py-3.5 px-4 font-semibold text-slate-800 flex items-center gap-2.5">
+                            <i class="${comp.icon} text-slate-400"></i>
+                            <span>${comp.nama}</span>
+                        </td>
+                        <td class="py-3.5 px-3 text-center font-bold text-slate-700">Level ${item.target}</td>
+                        <td class="py-3.5 px-3 text-center font-semibold text-slate-500">Level ${item.actual}</td>
+                        <td class="py-3.5 px-3 text-center font-bold ${displayGap > 0 ? 'text-rose-600' : 'text-slate-500'}">${displayGap}</td>
+                        <td class="py-3.5 px-4 text-center">${statusBadge}</td>
+                    </tr>
+                `;
+                tableBody.insertAdjacentHTML('beforeend', trHtml);
+            });
+        }
+
+        function renderRecommendationsList(totalGaps) {
+            const container = document.getElementById('rekomendasi-kontainer');
+            const noGapBox = document.getElementById('no-gap-container');
+            container.innerHTML = '';
+
+            if (totalGaps === 0) {
+                noGapBox.classList.remove('hidden');
+                container.classList.add('hidden');
+                return;
+            }
+
+            noGapBox.classList.add('hidden');
+            container.classList.remove('hidden');
+
+            KOMPETENSI_MASTER.forEach((comp) => {
+                const stat = userScores[comp.id];
+                const displayGap = stat.target - stat.actual;
+
+                if (displayGap > 0) {
+                    const trainings = KATALOG_PELATIHAN[comp.id] || [];
+                    
+                    let trainingItemsHtml = '';
+                    trainings.forEach((train) => {
+                        trainingItemsHtml += `
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 hover:border-teal-300 hover:shadow-sm transition-all duration-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                <div class="flex items-start space-x-3">
+                                    <div class="bg-teal-50 text-teal-700 font-extrabold px-3 py-2 rounded-lg text-xs border border-teal-100 flex items-center justify-center font-mono">
+                                        ${train.kode}
+                                    </div>
+                                    <div>
+                                        <h5 class="font-extrabold text-slate-900 text-sm leading-snug">${train.nama}</h5>
+                                        <div class="flex flex-wrap gap-2 mt-1.5 items-center text-[10px] font-bold">
+                                            <span class="bg-slate-100 text-slate-500 px-2.5 py-0.5 rounded flex items-center">
+                                                <i class="fa-solid fa-clock mr-1 text-slate-400"></i> Durasi: ${train.durasi}
+                                            </span>
+                                            <span class="bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded flex items-center">
+                                                <i class="fa-solid fa-graduation-cap mr-1 text-indigo-400"></i> ${train.penyelenggara}
+                                            </span>
+                                            <span class="bg-amber-50 text-amber-800 px-2.5 py-0.5 rounded uppercase">
+                                                ${train.tipe}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button onclick="daftarPelatihanSimulasi('${train.nama}', '${train.kode}')" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 px-4 rounded-lg text-xs transition duration-150 flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap no-print">
+                                    <i class="fa-solid fa-circle-arrow-right"></i> Daftar Diklat
+                                </button>
+                            </div>
+                        `;
+                    });
+
+                    const sectionHtml = `
+                        <div class="bg-slate-50 p-6 rounded-xl border border-slate-200/80">
+                            <div class="flex items-center space-x-3 mb-4 pb-3 border-b border-slate-200/60">
+                                <div class="bg-rose-50 text-rose-600 p-2 rounded-lg border border-rose-100">
+                                    <i class="${comp.icon} text-base"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-extrabold text-slate-900 text-sm">Gap pada Unsur: <span class="text-rose-600">${comp.nama}</span></h4>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">Pegawai berada <span class="font-extrabold text-rose-600">${displayGap} level</span> di bawah target minimal standar.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-3">
+                                ${trainingItemsHtml}
+                            </div>
+                        </div>
+                    `;
+                    container.insertAdjacentHTML('beforeend', sectionHtml);
+                }
+            });
+        }
+
+        function drawRadarChart() {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            
+            const labels = KOMPETENSI_MASTER.map(comp => comp.nama);
+            const targetData = KOMPETENSI_MASTER.map(comp => userScores[comp.id].target);
+            const actualData = KOMPETENSI_MASTER.map(comp => userScores[comp.id].actual);
+
+            if (myRadarChart) {
+                myRadarChart.destroy();
+            }
+
+            myRadarChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Target Jabatan',
+                            data: targetData,
+                            backgroundColor: 'rgba(79, 70, 229, 0.08)', 
+                            borderColor: 'rgb(79, 70, 229)',
+                            borderWidth: 2,
+                            pointBackgroundColor: 'rgb(79, 70, 229)',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: 'rgb(79, 70, 229)'
+                        },
+                        {
+                            label: 'Capaian Aktual',
+                            data: actualData,
+                            backgroundColor: 'rgba(244, 63, 94, 0.12)', 
+                            borderColor: 'rgb(244, 63, 94)',
+                            borderWidth: 2,
+                            pointBackgroundColor: 'rgb(244, 63, 94)',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: 'rgb(244, 63, 94)'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: {
+                                color: 'rgba(148, 163, 184, 0.25)'
+                            },
+                            grid: {
+                                color: 'rgba(148, 163, 184, 0.25)'
+                            },
+                            pointLabels: {
+                                font: {
+                                    family: "'Inter', sans-serif",
+                                    size: 9,
+                                    weight: 'bold'
+                                },
+                                color: '#334155'
+                            },
+                            ticks: {
+                                stepSize: 1,
+                                min: 0,
+                                max: 5,
+                                showLabelBackdrop: false,
+                                font: {
+                                    size: 9
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function exportToCSV() {
+            let csvContent = "data:text/csv;charset=utf-8,";
+            
+            // Header Info
+            csvContent += "=== LAPORAN ANALISIS GAP KOMPETENSI ASN ===\n";
+            csvContent += `Nama Pegawai,${userProfile.nama}\n`;
+            csvContent += `NIP,${userProfile.nip}\n`;
+            csvContent += `Unit Kerja,${userProfile.unit}\n`;
+            csvContent += `Kategori Jabatan,${SUB_JABATAN_LABELS[userProfile.subJabatan]}\n\n`;
+            
+            // Data Headers
+            csvContent += "Unsur Kompetensi,Target Standar,Capaian Aktual,Nilai Gap,Status\n";
+            
+            KOMPETENSI_MASTER.forEach((comp) => {
+                const item = userScores[comp.id];
+                const rawGap = item.target - item.actual;
+                let status = "Sesuai";
+                if (rawGap > 0) status = `Kurang (Gap ${rawGap})`;
+                if (rawGap < 0) status = `Unggul (+${Math.abs(rawGap)})`;
+                
+                csvContent += `"${comp.nama}",${item.target},${item.actual},${rawGap},"${status}"\n`;
+            });
+
+            // Trigger safe browser download
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            
+            const sanitizeFilename = userProfile.nama.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+            link.setAttribute("download", `laporan_gap_kompetensi_${sanitizeFilename}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function daftarPelatihanSimulasi(namaDiklat, kodeDiklat) {
+            const container = document.createElement('div');
+            container.className = "fixed bottom-5 right-5 bg-slate-900 text-white p-4.5 rounded-2xl shadow-2xl border border-slate-800 z-50 flex items-center space-x-3.5 transition-all duration-300 transform translate-y-20 opacity-0 max-w-sm no-print";
+            container.innerHTML = `
+                <div class="bg-teal-500 text-slate-950 p-2.5 rounded-xl shadow-sm">
+                    <i class="fa-solid fa-graduation-cap text-lg"></i>
+                </div>
+                <div class="flex-grow">
+                    <h5 class="text-xs font-bold text-teal-400 leading-none">Registrasi Berhasil</h5>
+                    <p class="text-[11px] text-slate-300 mt-1.5 leading-snug">Berhasil mendaftar pada simulasi diklat: <strong>${namaDiklat} (${kodeDiklat})</strong>.</p>
+                </div>
+                <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-white text-xs pl-2">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            `;
+            document.body.appendChild(container);
+            
+            setTimeout(() => {
+                container.classList.remove('translate-y-20', 'opacity-0');
+            }, 100);
+
+            setTimeout(() => {
+                if (container.parentNode) {
+                    container.classList.add('translate-y-20', 'opacity-0');
+                    setTimeout(() => container.remove(), 300);
+                }
+            }, 5000);
+        }
+
+        function confirmReset() {
+            if (confirm("Apakah Anda yakin ingin mengatur ulang semua data penilaian?")) {
+                resetApplication();
+            }
+        }
+
+        function resetApplication() {
+            localStorage.removeItem('siagk_profile');
+            localStorage.removeItem('siagk_scores');
+            
+            document.getElementById('asn-nama').value = '';
+            document.getElementById('asn-nip').value = '';
+            document.getElementById('asn-unit').value = '';
+            document.getElementById('asn-jabatan').value = 'pelaksana';
+            
+            userProfile = {};
+            userScores = {};
+            
+            toggleSubJabatan();
+            buildCompetencyInputList();
+            goToStep(1);
+        }
+
+        // Recovery session mechanism for UX/UI reliability
+        function restoreSession() {
+            const cachedProfile = localStorage.getItem('siagk_profile');
+            if (cachedProfile) {
+                const parsed = JSON.parse(cachedProfile);
+                document.getElementById('asn-nama').value = parsed.nama || '';
+                document.getElementById('asn-nip').value = parsed.nip || '';
+                document.getElementById('asn-unit').value = parsed.unit || '';
+                document.getElementById('asn-jabatan').value = parsed.jabatan || 'pelaksana';
+            }
+        }
+    </script>
+</body>
+</html>
